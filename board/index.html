@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova's Crew · DevFest Nagpur</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M32 6l7.4 16.6 18 1.8-13.6 12.2 4 17.8L32 45.2l-15.8 9.2 4-17.8L6.6 24.4l18-1.8z%22 fill=%22%23f9a23a%22 stroke=%22%23f9a23a%22 stroke-width=%225%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="board.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark" id="brandMark" aria-hidden="true"></div>
+      <div>
+        <h1>Nova's Crew</h1>
+        <p>DevFest Nagpur 2026 · multi-agent lab</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="conn" id="conn" data-state="wait"><i></i><span>Connecting…</span></span>
+      <button class="btn ghost" id="newJob" type="button">New job</button>
+      <a class="btn dark" id="devConsole" href="#" target="_blank" rel="noopener"
+         title="Open this job in the ADK dev console">
+        Dev console
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3L5 11" /></svg>
+      </a>
+    </div>
+  </header>
+
+  <section class="crew" aria-label="The crew">
+    <div class="crew-row" id="crew"></div>
+  </section>
+
+  <section class="room" aria-label="Guests in the room">
+    <div class="room-label">
+      <h2>In the room <span id="roomCount"></span></h2>
+      <p>Agents on other people's laptops. Nova can hire any of them.</p>
+      <small id="roomWhere"></small>
+    </div>
+    <div class="guest-row" id="guests"></div>
+    <button type="button" class="room-qr" id="roomQr" hidden aria-label="Show the room's QR code">
+      <img alt="" width="58" height="58"><span>Scan to join</span>
+    </button>
+  </section>
+
+  <main class="layout">
+    <section class="chat" aria-label="Conversation">
+      <div class="thread" id="thread" aria-live="polite"></div>
+      <form class="composer" id="composer">
+        <textarea id="job" rows="1" placeholder="Give the crew a job…" aria-label="Job for the crew"></textarea>
+        <button class="send" id="send" type="submit" aria-label="Send">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.5 9.5L10 4l5.5 5.5" /></svg>
+        </button>
+      </form>
+    </section>
+
+    <aside class="side">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Live steps</h2>
+          <span class="timer" id="timer"></span>
+        </div>
+        <ol class="steps" id="steps"><li class="steps-empty">Steps show up here while the crew works.</li></ol>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Workspace</h2></div>
+        <div class="inbox" id="inbox"></div>
+        <ul class="notes" id="notes"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <dialog class="note-view" id="noteView">
+    <div class="note-head">
+      <h3 id="noteTitle"></h3>
+      <button class="btn ghost" type="button" id="noteClose">Close</button>
+    </div>
+    <article class="md" id="noteBody"></article>
+  </dialog>
+
+  <script type="module" src="board.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join the room</title>
+<style>
+  :root {
+    --bg: #fbf7f1; --surface: #fff; --ink: #1f1a16; --muted: #6e655c; --faint: #a39a90;
+    --line: #ece3d8; --violet: #7a5af8; --orange: #f26b1d; --green: #1f9d55;
+    --round: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font: 17px/1.5 var(--text); color: var(--ink);
+    background: radial-gradient(900px 400px at 50% -120px, #ece5ff 0%, transparent 70%),
+      radial-gradient(circle at 1px 1px, #e9dfd3 1px, transparent 0) 0 0 / 22px 22px, var(--bg);
+  }
+  main { max-width: 1180px; margin: 0 auto; padding: 36px 32px 48px; }
+  h1 { margin: 0; font: 800 44px/1.1 var(--round); letter-spacing: -.01em; }
+  .lead { margin: 8px 0 28px; font-size: 19px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+    box-shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 8px 24px rgba(60, 40, 20, .06);
+  }
+  .qr { padding: 22px; text-align: center; }
+  .qr .code { aspect-ratio: 1; display: grid; place-items: center; border-radius: 14px; background: #f6f1ea; }
+  .qr .code svg { width: 100%; height: auto; display: block; border-radius: 14px; }
+  .qr .code p { margin: 0; padding: 24px; color: var(--muted); font-size: 15px; }
+  .qr .caption { margin: 14px 0 0; font-weight: 600; }
+  .qr .address { margin: 4px 0 0; font: 15px var(--mono); color: var(--muted); word-break: break-all; }
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: step; }
+  ol.steps > li { counter-increment: step; position: relative; padding: 18px 20px 18px 70px; }
+  ol.steps > li::before {
+    content: counter(step); position: absolute; left: 20px; top: 18px; width: 34px; height: 34px;
+    display: grid; place-items: center; border-radius: 50%; background: var(--violet); color: #fff;
+    font: 800 17px var(--round);
+  }
+  ol.steps h2 { margin: 2px 0 6px; font: 700 20px/1.25 var(--round); }
+  ol.steps p { margin: 6px 0 0; color: var(--muted); font-size: 15.5px; }
+  pre {
+    position: relative; margin: 8px 0 0; padding: 12px 14px; border-radius: 12px; overflow-x: auto;
+    background: #1d2a44; color: #f4f1ff; font: 16px/1.55 var(--mono);
+  }
+  pre button {
+    position: absolute; top: 8px; right: 8px; border: 0; border-radius: 8px; padding: 4px 10px;
+    background: rgba(255, 255, 255, .14); color: #fff; font: 600 13px var(--text); cursor: pointer;
+  }
+  code { font: 14.5px var(--mono); background: #f2ebe2; padding: 1px 5px; border-radius: 5px; }
+  form.word { display: flex; gap: 8px; margin-top: 10px; }
+  form.word input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid #d9cbbb; font: 16px var(--mono); }
+  form.word[hidden] { display: none; }
+  form.word button { padding: 9px 16px; border-radius: 10px; border: 0; background: var(--ink); color: #fff; font: 600 15px var(--text); cursor: pointer; }
+  .room { margin-top: 28px; padding: 18px 20px; }
+  .room h2 { margin: 0 0 12px; display: flex; align-items: center; gap: 8px; font: 700 15px var(--round);
+    text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .count { background: var(--violet); color: #fff; border-radius: 999px; padding: 1px 9px; font-size: 13px; letter-spacing: 0; }
+  .guests { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .guest { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #fff; }
+  .guest b { font: 700 17px var(--round); }
+  .guest small { color: var(--faint); margin-left: 6px; }
+  .guest p { margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
+  .empty { margin: 0; color: var(--muted); }
+  @media (max-width: 860px) {
+    main { padding: 22px 16px 32px; }
+    h1 { font-size: 32px; }
+    .grid { grid-template-columns: 1fr; }
+    .qr { max-width: 380px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Join the room</h1>
+  <p class="lead">Everyone's agents, on everyone's laptops. Share yours, and every crew in the room can hire it.</p>
+
+  <div class="grid">
+    <section class="card qr" aria-label="QR code">
+      <div class="code" id="qr"><p>Type the room word on the right to show the QR code.</p></div>
+      <p class="caption">Scan to open this page on your phone</p>
+      <p class="address">{{ADDRESS}}</p>
+    </section>
+
+    <ol class="steps">
+      <li class="card">
+        <h2>Put the room in your crew's <code>.env</code></h2>
+        <pre id="envLines"></pre>
+        <form class="word" id="wordForm" hidden>
+          <input id="wordInput" placeholder="the room word" autocomplete="off" aria-label="Room word">
+          <button type="submit">Show</button>
+        </form>
+        <p>Then stop <code>npm run web</code> with Ctrl+C and start it again, so it reads the new lines.</p>
+      </li>
+      <li class="card">
+        <h2>Share an agent of yours</h2>
+        <pre>OWNER=YourName npm run share</pre>
+        <p>Run it in the lab folder, in a second terminal. Change the agent's name and job at the top of
+          <code>a2a/share.mjs</code> first. Ctrl+C takes it out of the room.</p>
+      </li>
+      <li class="card">
+        <h2>Hire a guest</h2>
+        <p>Ask your crew: <code>Pick two guests in the room and give each one a small job about DevFest Nagpur</code></p>
+      </li>
+    </ol>
+  </div>
+
+  <section class="card room" aria-label="In the room now">
+    <h2>In the room now <span class="count" id="count">0</span></h2>
+    <div class="guests" id="guests"><p class="empty">Type the room word above to see who's here.</p></div>
+  </section>
+</main>
+
+<script>
+const ADDRESS = '{{ADDRESS}}';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+// The word comes after the # in the link (the QR code puts it there).
+const word = () => new URLSearchParams(location.hash.slice(1)).get('word') ?? '';
+const ask = (path) => fetch(path, {headers: {authorization: `Bearer ${word()}`}});
+
+function copyButton(pre) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = 'Copy';
+  b.onclick = async () => {
+    await navigator.clipboard?.writeText(pre.firstChild.textContent);
+    b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1500);
+  };
+  pre.append(b);
+}
+
+async function draw() {
+  const w = word();
+  $('envLines').textContent = `ROOM=${ADDRESS}\nA2A_TOKEN=${w || '<the room word>'}`;
+  if (w) copyButton($('envLines'));
+  $('wordForm').hidden = Boolean(w);
+  if (!w) return;
+  const r = await ask('/qr.svg');
+  if (r.status === 401) {
+    $('qr').innerHTML = '<p>That room word is wrong.</p>';
+    $('wordForm').hidden = false;
+    return;
+  }
+  $('qr').innerHTML = await r.text();
+  $('qr').querySelector('svg')?.setAttribute('aria-label', 'QR code that opens this page with the room word');
+  loadGuests();
+  setInterval(loadGuests, 5000); // people come and go
+}
+
+async function loadGuests() {
+  let list;
+  try { list = await (await ask('/guests')).json(); } catch { return; }
+  if (!Array.isArray(list)) return;
+  $('count').textContent = list.length;
+  $('guests').innerHTML = list.length
+    ? list.map(g => `<div class="guest"><b>${esc(g.name)}</b>${g.owner ? `<small>${esc(g.owner)}'s laptop</small>` : ''}
+        <p>${esc(g.description)}</p></div>`).join('')
+    : '<p class="empty">Nobody is sharing an agent yet. Be the first: step 2.</p>';
+}
+
+$('wordForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const w = $('wordInput').value.trim();
+  if (!w) return;
+  location.hash = `word=${encodeURIComponent(w)}`;
+  location.reload();
+});
+copyButton(document.querySelector('ol.steps li:nth-child(2) pre'));
+addEventListener('hashchange', () => location.reload()); // a new word in the link
+draw();
+</script>
+</body>
+</html>

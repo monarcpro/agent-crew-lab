@@ -1,0 +1,26 @@
+{
+  "name": "agent-crew-lab",
+  "private": true,
+  "description": "A lead agent, a crew with tools, MCP, approvals and other people's agents over A2A (ADK for JavaScript)",
+  "type": "module",
+  "main": "agent.js",
+  "scripts": {
+    "web": "adk web --port 8000 --reload_agents",
+    "cli": "adk run agent.js",
+    "board": "node board/server.mjs",
+    "room": "node a2a/room.mjs",
+    "share": "node a2a/share.mjs",
+    "gmail": "node inbox/connect-gmail.mjs"
+  },
+  "engines": {"node": ">=22"},
+  "dependencies": {
+    "@a2a-js/sdk": "^0.3.14",
+    "@composio/core": "^0.34.0",
+    "@google/adk": "^2.6.0",
+    "@google/adk-devtools": "^2.6.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "dotenv": "^18.0.10",
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
+  }
+}
